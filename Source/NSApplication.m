@@ -2551,6 +2551,26 @@ image.</p><p>See Also: -applicationIconImage</p>
  * Hiding and arranging windows
  */
 
+/* The item of menu with this title and action, or nil.  The title alone
+   doesn't tell: in Korean, "Show" and the usual title of the View menu are
+   the same word. */
+static id<NSMenuItem>
+menuItemWithTitleAndAction(NSMenu *menu, NSString *title, SEL action)
+{
+  NSEnumerator		*e = [[menu itemArray] objectEnumerator];
+  id<NSMenuItem>	item;
+
+  while ((item = [e nextObject]) != nil)
+    {
+      if (sel_isEqual([item action], action)
+	&& [[item title] isEqualToString: title])
+	{
+	  return item;
+	}
+    }
+  return nil;
+}
+
 /**<p> Request this application to "hide" (unmap all windows from the screen
  * except the icon window).  Posts 
  * <code>NSApplicationWillHideNotification</code> and
@@ -2581,7 +2601,8 @@ image.</p><p>See Also: -applicationIconImage</p>
 
       menuItem = [sender isKindOfClass: [NSMenuItem class]]
 		   ? sender
-		   : [_main_menu itemWithTitle: _(@"Hide")];
+		   : menuItemWithTitleAndAction(_main_menu, _(@"Hide"),
+						@selector(hide:));
       if (menuItem)
 	{
 	  [menuItem setAction: @selector(unhide:)];
@@ -2699,7 +2720,8 @@ image.</p><p>See Also: -applicationIconImage</p>
 {
   id<NSMenuItem> menuItem = [sender isKindOfClass:[NSMenuItem class]]
 			      ? sender
-			      : [_main_menu itemWithTitle:_(@"Show")];
+			      : menuItemWithTitleAndAction(_main_menu,
+					_(@"Show"), @selector(unhide:));
   if (menuItem)
     {
       [menuItem setAction:@selector(hide:)];
